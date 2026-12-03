@@ -5,11 +5,12 @@ import {mkdir,readFile,writeFile,stat} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {resolve} from 'node:path';
 import {curatedModels,getCurated,curatedLimit} from './src/library.js';
+import {attachProjectionStream} from './scripts/projection-stream.mjs';
 import {validateLibraryGLB} from './scripts/validate-library.mjs';
 const loopback=req=>['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
 const dir=resolve('.holodesk-assets');
 export default defineConfig({plugins:[react(),{name:'holodesk-sync',configureServer(server){
- const wss=new WebSocketServer({noServer:true,maxPayload:262144});let latest=null;
+ attachProjectionStream(server.httpServer,loopback);const wss=new WebSocketServer({noServer:true,maxPayload:262144});let latest=null;
  server.httpServer.on('upgrade',(req,socket,head)=>{if(req.url?.split('?')[0]==='/scene-sync')wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws));});
  wss.on('connection',ws=>{if(latest)ws.send(latest);ws.on('message',raw=>{try{const data=JSON.parse(raw.toString());if(data.type==='ping'){ws.send(JSON.stringify({type:'pong',t:data.t}));return;}if(data.type==='projection-status'){if(typeof data.message==='string'&&data.message.length<=500)for(const peer of wss.clients)if(peer!==ws&&peer.readyState===WebSocket.OPEN)peer.send(JSON.stringify({type:'projection-status',message:data.message}));return;}if(data.type==='ack'){for(const peer of wss.clients)if(peer!==ws&&peer.readyState===WebSocket.OPEN)peer.send(JSON.stringify(data));return;}if(data.type!=='scene'||!Array.isArray(data.objects)||data.objects.length>64)return;latest=JSON.stringify(data);for(const peer of wss.clients)if(peer!==ws&&peer.readyState===WebSocket.OPEN&&peer.bufferedAmount<262144)peer.send(latest);}catch{}});});
  server.httpServer.on('close',()=>{for(const ws of wss.clients)ws.terminate();wss.close();});
