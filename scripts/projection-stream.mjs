@@ -24,6 +24,7 @@ export function attachProjectionStream(httpServer,isLocal){
    ws.on('message',(data,binary)=>{if(binary)return;try{const m=JSON.parse(data.toString());
     if(m.type==='viewport'){v.size=streamSize(m.width,m.height);v.rtc=m.rtc===true;demand();}
     else if(m.type==='frame-ack'){v.inFlight=false;}
+    else if(m.type==='viewer-fps'&&Number.isFinite(m.fps)&&m.fps>=0&&m.fps<=120&&['video','jpeg'].includes(m.transport))send(producer,{type:'viewer-fps',fps:Math.round(m.fps),transport:m.transport});
     else if(m.type==='video-ready'&&v.rtc){v.video=true;v.inFlight=false;demand();}
     else if(m.type==='video-fallback'){v.rtc=false;v.video=false;v.inFlight=false;demand();}
     else if(m.type==='signal'&&v.rtc&&['answer','candidate'].includes(m.kind))send(producer,{type:'signal',peer:v.id,kind:m.kind,value:m.value});
