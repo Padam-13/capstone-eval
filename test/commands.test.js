@@ -1,0 +1,1 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {parseCommand} from '../src/commands.js';test('voice commands',()=>{assert.deepEqual(parseCommand('Select Cube.'),{action:'select',value:'cube'});assert.equal(parseCommand('unknown'),null);assert.equal(parseCommand('zoom in').value,1.2);});
