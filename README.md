@@ -1,19 +1,31 @@
-# HoloDesk V3
+# HoloDesk Studio V5
 
-React + Three.js + MediaPipe spatial workstation. Pepper's Ghost is a reflection illusion, not volumetric holography.
+Multimodal spatial workstation: React, Three.js, MediaPipe, local Whisper and a four-view Pepper's Ghost iPad display (reflection illusion, not volumetric holography).
 
-## Run
+## Launch
 
-Clone, run `npm install`, `npm test`, `npm run build`, then `npm run dev`. Use Chrome on MacBook at localhost. On iPad Safari open the printed network URL with `?projection=1`. Same trusted Wi-Fi required. Enable voice explicitly; browser speech may require internet. Calibrate size, spacing, mirror and flip against the physical pyramid. Keep one Studio tab active. The LAN server is unauthenticated and for demos only.
+From the existing clone: git pull origin main; npm install; npm test; npm run build. Start the existing Python Whisper backend in one terminal (`source .venv/bin/activate`, `python voice/server.py`), then `npm run dev -- --port 5174` in the other. First-time Python setup: Python 3.11/3.12, python3 -m venv .venv, source .venv/bin/activate, pip install -r voice/requirements.txt. Open localhost:5174 in Chrome. On iPad, open the printed LAN URL plus ?projection=1; refresh both. One Studio per trusted LAN. The development server is unauthenticated; no public deployment.
 
-## Validation
+## Controls
 
-Test webcam, pinch move/rotate/scale, voice selection and transforms, iPad synchronization, optical orientation and latency. No hardware testing or measured results yet. Custom GLB models and stable hand identity are future work.
+Right thumb/index pinch grabs and moves; introducing left hand locks translation. Left thumb/index aperture scales; moving left fist rotates X/Y; rolling the fist estimates Z. Release right pinch to unlock. Select by pointing with right index for 350 ms, or click hierarchy. Swap hand labels if needed. Axis and precision controls are in Inspector. View/pivot settings are independent; origin pivot applies to voice rotations only so the gesture lock remains intact. Group marked objects share gesture deltas, not a full rigid group pivot. Model spin is illustrative, not articulated simulation.
 
-## Local Whisper voice
+## Models
 
-Use Python 3.11 or 3.12. Create `.venv` with `python3 -m venv .venv`, activate it, install `pip install -r voice/requirements.txt`, and run `python voice/server.py` in a separate terminal. First startup downloads base.en. Keep the Vite server running and open Studio using localhost, not the LAN IP. Click Enable Whisper. Pause between commands and wait for transcription. Browser fallback remains available. Audio is sent only to the local backend and not saved. CPU inference and energy-based segmentation need device testing.
+Built-in globe, solar system, piston assembly, DNA, robot arm and primitives are procedural illustrations, not accurate anatomy/CAD. Import self-contained glTF 2.0 GLB or embedded GLTF (16 MB, no external files or compression decoders). Imported files stay on local disk in .holodesk-assets, ignored by git, and are served to the iPad. Multipart explode/isolate works per mesh; imported skinned/animated assets may not behave correctly. Inspect measures world-axis bounds, triangle area and signed mesh volume estimate; volume only valid for closed consistently oriented surfaces, can double-count overlaps. Click surface points for distance/angle in scene units.
 
-## Two-handed spatial controls
+## Projection
 
-Right thumb/index pinch grabs and moves the object. Showing the left hand locks translation until the right pinch is released. Left thumb/index aperture scales relative to the initial aperture (keep other fingers relaxed/open); a closed left fist dragged horizontally/vertically rotates about Y/X. Pose changes rebase transformations. Release right pinch to unlock, then grab again to move. If handedness labels are reversed, use Swap hand labels. Thresholds require webcam testing.
+MacBook controls calibration, focus/scene, size, spacing, mirror, flip, auto frame. iPad has no interface. Frame option can compensate changes in scene scale, so disable for fixed optical scaling. Projection interpolation adds intentional smoothing delay. Round trip measures receive acknowledgement, not actual reflected-light latency. Physical calibration remains required.
+
+## Voice and optional AI
+
+Whisper and browser fallback retained. Enable optional wake phrase ("Hey HoloDesk" in same utterance) and spoken feedback; headphones recommended to avoid feedback. Built-in rule parser and arrangement commands run without LLM. Optional local Ollama: install separately, run `ollama pull qwen2.5:3b`, ensure Ollama is listening locally on port 11434, enable checkbox. Change model with HOLODESK_LLM_MODEL when starting Vite. Model output is JSON validated against allowed actions; no destructive model commands. Model may hallucinate, and conversation is single-turn. No paid API required. CPU contention and response latency require testing.
+
+## Evaluation
+
+Label a gesture trial with expected action and record current classification. Label voice success manually. Empty trials show no accuracy. CSV exports actual observations; tracking jitter includes intentional motion, measure during stationary trials. Voice timing begins with audio upload; projection RTT is not optical latency. No fabricated measurements.
+
+## Verification
+
+Unit tests cover pure command, gesture, scene and evaluation logic. Actual browser, GPU, import, webcam, Whisper, local model and iPad tests must be performed on device before evaluation. Rollback baseline: e11d2cad5d5a2c98d74c8b5fdd9e8ffec0d08009.
