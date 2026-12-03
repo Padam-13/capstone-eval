@@ -1,7 +1,7 @@
 import {graphics} from './graphics.js';
 import {projectionObjects,projectionStatus} from './projection.js';
 import {FRAME_INTERVAL,MAX_FRAME_BYTES,streamURL} from './streamProtocol.js';
-// Only the MacBook renders geometry. The iPad receives complete four-view JPEG frames.
+// Only the MacBook renders geometry. The iPad receives complete calibrated JPEG frames.
 export function createProjectionProducer(onStatus=()=>{}){
  let ws,timer,closed=false,count=0,width=960,height=720,g=null,host=null,last=0,busy=false,epoch=0,lastStatus=null;
  const canvas=document.createElement('canvas');
