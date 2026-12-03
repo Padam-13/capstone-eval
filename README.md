@@ -29,3 +29,7 @@ Label a gesture trial with expected action and record current classification. La
 ## Verification
 
 Unit tests cover pure command, gesture, scene and evaluation logic. Actual browser, GPU, import, webcam, Whisper, local model and iPad tests must be performed on device before evaluation. Rollback baseline: e11d2cad5d5a2c98d74c8b5fdd9e8ffec0d08009.
+
+## Textured sample library
+
+Run `npm run models` once with internet to download three optional Khronos sample GLB files (Avocado, Barramundi Fish, Boom Box). Credit: Microsoft, 2017, CC0 1.0; [upstream model catalog](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/Models.md). The downloads stay on the MacBook and are served locally to the iPad. No binaries are committed. For realistic anatomical or engineering models, import appropriately licensed self-contained files; the included educational models are schematic. If a sample fails to download, inspect the console and use a built-in model meanwhile.

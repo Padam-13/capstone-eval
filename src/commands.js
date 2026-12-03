@@ -14,7 +14,7 @@ export function parseCommand(text) {
  if(m=s.match(/^make this (red|blue|green|purple|white|yellow|orange|pink|cyan)$/))return {action:'color',value:m[1],target:'hover'};
  if(/^(?:clear|empty|clean) (?:the )?(?:workspace|scene|screen)$|^(?:delete|remove|clear) (?:all(?: the)? objects|everything)$/.test(s))return {action:'clear'};
  if(/^(?:reset|restart) (?:the )?(?:scene|workspace)$/.test(s))return {action:'reset'};
- if(m=s.match(/^(add|create|insert|show(?: me)?|select|choose|pick) (?:a |an |the )?(cube|sphere|torus|ball|ring|earth|solar system|engine|dna|robot)$/))return {action:/^(select|choose|pick)$/.test(m[1])?'select':'add',value:({ball:'sphere',ring:'torus','solar system':'solar',engine:'engine'})[m[2]]||m[2]};
+ if(m=s.match(/^(add|create|insert|show(?: me)?|select|choose|pick) (?:a |an |the )?(cube|sphere|torus|ball|ring|earth|solar system|engine|dna|robot|avocado|fish|boom box)$/))return {action:/^(select|choose|pick)$/.test(m[1])?'select':'add',value:({ball:'sphere',ring:'torus','solar system':'solar',engine:'engine','boom box':'boombox'})[m[2]]||m[2]};
  if(m=s.match(/^(?:(?:switch|change|go) to )?(move|rotate|scale|rotation|scaling|movement) mode$/))return {action:'mode',value:({rotation:'rotate',scaling:'scale',movement:'move'})[m[1]]||m[1]};
  if(m=s.match(/^(?:make|turn) (?:it|the object) (red|blue|green|purple|white|yellow|orange|pink|cyan)$|^change (?:its |the )?colou?r to (red|blue|green|purple|white|yellow|orange|pink|cyan)$/))return {action:'color',value:m[1]||m[2]};
  if(/^(?:zoom in|(?:make (?:it|the object) (?:bigger|larger)|enlarge(?: it)?|increase (?:its |the )?size|scale up))$/.test(s))return {action:'scale',value:1.2};

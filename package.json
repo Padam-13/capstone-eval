@@ -2,11 +2,12 @@
   "name": "holodesk",
   "private": true,
   "type": "module",
-  "version": "3.0.0",
+  "version": "5.0.0",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node --test"
+    "test": "node --test",
+    "models": "node scripts/download-models.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.2.3",

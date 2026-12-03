@@ -16,18 +16,18 @@ export function createGestureEngine(){
  const cursorFor=h=>[clamp((h.tip.x-.15)/.7,0,1),clamp((h.tip.y-.12)/.76,0,1)];
  let held=null,armed=true,smooth=null,rightPrev=null,leftPrev=null,missingAt=null,last=null,candidate=null,candidateAt=0,pointId=null,pointAt=0;
  function reset(){held=null;armed=true;smooth=null;rightPrev=null;leftPrev=null;missingAt=null;last=null;candidate=null;candidateAt=0;}
- function cancel(){held=null;armed=false;candidate=null;}
+ function cancel(){held=null;armed=false;candidate=null;pointId=null;}
  function step(hands,api,now=performance.now()){
   const dt=last===null?1/30:clamp((now-last)/1000,.001,.08);last=now;
   const alpha=1-Math.exp(-dt/.075);
   const right=hands.find(h=>h.label==='Right'),left=hands.find(h=>h.label==='Left');
   const result=(gesture,cursor=smooth)=>({gesture,cursor,locked:!!held?.locked,heldId:held?.id||null});
-  if(!right){
+  if(!right){pointId=null;
    if(missingAt===null)missingAt=now;
    if(now-missingAt>180){held=null;armed=false;smooth=null;rightPrev=null;candidate=null;}
    return result(held?'Tracking paused · hold steady':'Show right hand',null);
   }
-  const gap=missingAt!==null;missingAt=null;
+  const gap=missingAt!==null;missingAt=null;if(gap){candidate=null;pointId=null;if(held){held.mode=null;held.base=null;}}
   if(rightPrev&&dist(right.wrist,rightPrev.wrist)>.25){cancel();smooth=null;}
   rightPrev=right;
   const p=cursorFor(right);smooth=smooth&&!gap?smooth.map((v,i)=>mix(v,p[i],alpha)):p;
