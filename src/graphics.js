@@ -1,12 +1,12 @@
 import * as T from 'three';
 import {buildModel,loadAsset,components,dispose} from './models.js';
 export function graphics(host,projection=false,onChange=()=>{}){
- const scene=new T.Scene();scene.background=new T.Color(projection?0:0x080e18);
+ const scene=new T.Scene();scene.background=new T.Color(projection?0:0x101010);
  const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.append(renderer.domElement);
  scene.add(new T.AmbientLight(0xffffff,2));const light=new T.DirectionalLight(0xffffff,3);light.position.set(4,6,8);scene.add(light);renderer.localClippingEnabled=true;const rim=new T.DirectionalLight(0x55ccff,2);rim.position.set(-4,2,-5);scene.add(rim);
  const roots=new Map(),ortho=new T.OrthographicCamera(-5,5,3,-3,.1,200),perspective=new T.PerspectiveCamera(40,1,.1,200),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,0,1),0);let camera=ortho,dead=false,frameCenter=new T.Vector3(),frameHalf=null;
  const axes=new T.AxesHelper(2),grid=new T.GridHelper(20,20,0x334c63,0x172b3a);grid.rotation.x=Math.PI/2;grid.position.z=-2;scene.add(axes,grid);axes.visible=grid.visible=false;
- const outline=new T.BoxHelper(new T.Object3D(),0xffcf76);scene.add(outline);outline.visible=false;
+ const outline=new T.BoxHelper(new T.Object3D(),0xc4c4c4);scene.add(outline);outline.visible=false;
  function install(root,model){root.add(model);root.updateMatrixWorld(true);const list=components(model),center=new T.Box3().setFromObject(model).getCenter(new T.Vector3());for(const m of list){const p=new T.Box3().setFromObject(m).getCenter(new T.Vector3());const direction=p.sub(center);if(direction.length()<.01)direction.set(0,1,0);direction.normalize().multiplyScalar(.65);const world=m.parent.getWorldPosition(new T.Vector3());m.userData.explodeDirection=m.parent.worldToLocal(world.clone().add(direction)).sub(m.parent.worldToLocal(world));}root.userData.parts=list;}
  function remove(id){const r=roots.get(id);if(!r)return;scene.remove(r);dispose(r);roots.delete(id);}
  function sync(objects){const ids=new Set(objects.map(o=>o.id));for(const id of roots.keys())if(!ids.has(id))remove(id);

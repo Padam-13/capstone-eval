@@ -51,3 +51,7 @@ In each specialist workspace, open Models → Realistic model. Follow the source
 - [Realistic House with Interior](https://sketchfab.com/3d-models/realistic-house-with-interior-c57c2019e5c84e1a8cd0c37c5b87b7ec) by Blender Studio™ (@Blend_GUY), Sketchfab, CC BY (see original source for license).
 - [Four-cylinder Engine](https://sketchfab.com/3d-models/4-cylinder-engine-448e9e6fdd0c469ba14573f1a35c2ee0) by devkrsm, Sketchfab, CC BY (see original source for license).
 - [Realistic Human Heart](https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089) by neshallads, Sketchfab, CC BY (see original source for license).
+
+## V7 studio interface
+
+Neutral monochrome shell, collapsible workspace navigation, scene hierarchy, contextual icon tools, searchable model library, persistent typed/Whisper command composer, and on-demand settings panels. Escape closes tools and presentation. The camera video stays mounted even when its panel is hidden. Fit is an optional automatic camera framing toggle; disable it when judging changes in object size. Projection still uses the dedicated black four-view route.
