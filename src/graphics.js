@@ -1,14 +1,14 @@
 import * as T from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {pistonPose,floorLift} from './detailedModels.js';
-import {viewRoll,singleViewport,singleOrientation,singleFrameHalf,singleZoom} from './projection.js';
+import {viewRoll,singleViewport,singleOrientation,singleFrameHalf,singleZoom,pyramidViewports,pyramidFrameHalf} from './projection.js';
 import {describePart} from './annotations.js';
 import {buildModel,loadAsset,components,dispose} from './models.js';
 export function graphics(host,projection=false,onChange=()=>{},options={}){
  const scene=new T.Scene();scene.background=new T.Color(projection?0:0x101010);
  const renderer=new T.WebGLRenderer({antialias:!projection,powerPreference:projection?'low-power':'default'});renderer.setPixelRatio((options.stream?1:Math.min(devicePixelRatio,projection?1.5:2)));host.append(renderer.domElement);const labelCanvas=document.createElement('canvas');labelCanvas.className='modelLabels';labelCanvas.setAttribute('aria-hidden','true');host.append(labelCanvas);const labelCtx=labelCanvas.getContext('2d');renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=projection?1.28:1.12;let envTarget=null;try{const room=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer);try{envTarget=pmrem.fromScene(room,.04);scene.environment=envTarget.texture;scene.environmentIntensity=.85;}finally{room.dispose();pmrem.dispose();}}catch{/* Direct lighting remains available on limited GPUs. */}
  scene.add(new T.AmbientLight(0xffffff,.95));const light=new T.DirectionalLight(0xffffff,2.8);light.position.set(4,6,8);scene.add(light);renderer.localClippingEnabled=true;const rim=new T.DirectionalLight(0xe5edff,1.8);rim.position.set(-4,2,-5);scene.add(rim);
- const focusColor=new T.Color(0xffb34d);const roots=new Map(),ortho=new T.OrthographicCamera(-5,5,3,-3,.1,200),perspective=new T.PerspectiveCamera(40,1,.1,200),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,0,1),0);let camera=ortho,dead=false,frameCenter=new T.Vector3(),frameHalf=null,singleFrame=null;
+ const focusColor=new T.Color(0xffb34d);const roots=new Map(),ortho=new T.OrthographicCamera(-5,5,3,-3,.1,200),perspective=new T.PerspectiveCamera(40,1,.1,200),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,0,1),0);let camera=ortho,dead=false,frameCenter=new T.Vector3(),frameHalf=null,singleFrame=null,pyramidFrame=null;
  const axes=new T.AxesHelper(2),grid=new T.GridHelper(20,20,0x334c63,0x172b3a);grid.rotation.x=Math.PI/2;grid.position.z=-2;scene.add(axes,grid);axes.visible=grid.visible=false;
  const outline=new T.BoxHelper(new T.Object3D(),0xc4c4c4);scene.add(outline);outline.visible=false;
  function install(root,model,o){delete root.userData.partKey;root.add(model);root.updateMatrixWorld(true);const list=components(model),center=new T.Box3().setFromObject(model).getCenter(new T.Vector3());for(const m of list){const p=new T.Box3().setFromObject(m).getCenter(new T.Vector3());const direction=p.sub(center);if(direction.length()<.01)direction.set(0,1,0);direction.normalize().multiplyScalar(.65);const world=m.parent.getWorldPosition(new T.Vector3());m.userData.explodeDirection=m.parent.worldToLocal(world.clone().add(direction)).sub(m.parent.worldToLocal(world));}root.userData.parts=list;root.userData.annotations=list.map((m,i)=>{const names=[];for(let n=m;n&&n!==root;n=n.parent){names.push(n.userData?.name,n.name);}m.geometry.computeBoundingBox();return describePart(names,i,o.domain||'',!!o.asset);});}
@@ -33,6 +33,7 @@ export function graphics(host,projection=false,onChange=()=>{},options={}){
  camera.position.copy(center).addScaledVector(view,camera===perspective?half/Math.tan(T.MathUtils.degToRad(20)):Math.max(15,half*3));camera.lookAt(center);camera.updateProjectionMatrix();renderer.render(scene,camera);drawLabels(objects,camera,{x:0,y:0,w,h},cal,selected);return;}
  // Single-panel and normal presentation modes use a large rectangular viewport.
  if(cal.mode!=='pyramid'){
+  pyramidFrame=null;
   const rect=singleViewport(w,h,cal),aspect=rect.w/rect.h,orientation=singleOrientation(cal);
   // Reframe only when the model set/asset readiness/viewport changes or the user requests it.
   // Do not continuously auto-fit: hand translation and scaling must remain visible.
@@ -45,10 +46,14 @@ export function graphics(host,projection=false,onChange=()=>{},options={}){
   drawLabels(objects,c,rect,{...cal,mirror:orientation.mirrorX,largeLabels:true},selected,orientation.roll);renderer.setScissorTest(false);return;
  }
  singleFrame=null;
- const side=Math.floor(Math.min(w,h)/3),offset=side*(cal.spacing??1);let center=new T.Vector3(),half=4;
- if(cal.frame&&objects.length){const b=bounds(objects);if(!b.isEmpty()){b.getCenter(center);half=Math.max(.7,b.getSize(new T.Vector3()).length()/2)*1.18;}}
- half/=cal.size??1;renderer.setScissorTest(true);
- for(let i=0;i<4;i++){const a=i*Math.PI/2,x=Math.round(w/2+Math.sin(a)*offset-side/2),y=Math.round(h/2+Math.cos(a)*offset-side/2),c=new T.OrthographicCamera(-half,half,half,-half,.1,200);c.position.copy(center).addScaledVector(new T.Vector3(Math.sin(a),0,Math.cos(a)),Math.max(15,half*3));c.lookAt(center);const roll=viewRoll(i,cal.flip);c.rotateZ(roll);if(cal.mirror){if(i%2===0){c.left*=-1;c.right*=-1;}else{c.top*=-1;c.bottom*=-1;}}c.updateProjectionMatrix();renderer.setViewport(x,y,side,side);renderer.setScissor(x,y,side,side);renderer.render(scene,c);drawLabels(objects,c,{x,y:h-y-side,w:side,h:side},cal,selected,roll);}renderer.setScissorTest(false);
+ const rects=pyramidViewports(w,h,cal);let center=new T.Vector3(),half=4;
+ if(cal.frame&&objects.length){
+  const key=JSON.stringify([cal.recenter||0,objects.map(o=>[o.id,roots.get(o.id)?.userData.assetStatus||'built-in'])]);
+  if(!pyramidFrame||pyramidFrame.key!==key){const b=bounds(objects),c=new T.Vector3();let fit=4;if(!b.isEmpty()){b.getCenter(c);fit=pyramidFrameHalf(b.getSize(new T.Vector3()));}pyramidFrame={key,center:c,half:fit};}
+  center=pyramidFrame.center;half=pyramidFrame.half;
+ }else pyramidFrame=null;
+ half/=Math.max(.4,Math.min(2.5,cal.size??1));renderer.setScissorTest(true);
+ for(let i=0;i<4;i++){const a=i*Math.PI/2,{x,y,w:side}=rects[i],c=new T.OrthographicCamera(-half,half,half,-half,.1,1000);c.position.copy(center).addScaledVector(new T.Vector3(Math.sin(a),0,Math.cos(a)),Math.max(15,half*3));c.lookAt(center);const roll=viewRoll(i,cal.flip);c.rotateZ(roll);if(cal.mirror){if(i%2===0){c.left*=-1;c.right*=-1;}else{c.top*=-1;c.bottom*=-1;}}c.updateProjectionMatrix();renderer.setViewport(x,y,side,side);renderer.setScissor(x,y,side,side);renderer.render(scene,c);drawLabels(objects,c,{x,y:h-y-side,w:side,h:side},cal,selected,roll);}renderer.setScissorTest(false);
  }
  function pick(x,y){scene.updateMatrixWorld(true);camera.updateMatrixWorld();ray.setFromCamera(new T.Vector2(x*2-1,1-y*2),camera);const p=new T.Vector3(),normal=camera.getWorldDirection(new T.Vector3());plane.setFromNormalAndCoplanarPoint(normal,new T.Vector3());ray.ray.intersectPlane(plane,p);const hit=ray.intersectObjects([...roots.values()],true).find(h=>h.object.visible&&h.object.isMesh&&!(Array.isArray(h.object.material)?h.object.material:[h.object.material]).every(m=>m.clippingPlanes?.some(p=>p.distanceToPoint(h.point)<0)));let root=hit?.object;while(root&&!root.userData.id)root=root.parent;return {point:p.toArray(),surface:hit?.point.toArray(),id:root?.userData.id,component:root?.userData.parts?.indexOf(hit.object),local:hit?hit.object.worldToLocal(hit.point.clone()).toArray():null};}
  function inspect(id){const r=roots.get(id);if(!r||r.userData.assetStatus==='loading'||r.userData.error)return null;r.updateMatrixWorld(true);const b=new T.Box3().setFromObject(r),size=b.getSize(new T.Vector3()).toArray();let area=0,signed=0;const a=new T.Vector3(),b1=new T.Vector3(),c=new T.Vector3(),cross=new T.Vector3();for(const m of r.userData.parts||[]){if(!m.visible)continue;const g=m.geometry,p=g.attributes.position,idx=g.index;if(!p)continue;for(let i=0;i+2<(idx?idx.count:p.count);i+=3){a.fromBufferAttribute(p,idx?idx.getX(i):i).applyMatrix4(m.matrixWorld);b1.fromBufferAttribute(p,idx?idx.getX(i+1):i+1).applyMatrix4(m.matrixWorld);c.fromBufferAttribute(p,idx?idx.getX(i+2):i+2).applyMatrix4(m.matrixWorld);area+=cross.subVectors(b1,a).cross(c.clone().sub(a)).length()/2;signed+=a.dot(cross.crossVectors(b1,c))/6;}}
