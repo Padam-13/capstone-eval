@@ -1,4 +1,4 @@
-# HoloDesk Studio V5
+# HoloDesk V6 — Spatial Workspaces
 
 Multimodal spatial workstation: React, Three.js, MediaPipe, local Whisper and a four-view Pepper's Ghost iPad display (reflection illusion, not volumetric holography).
 
@@ -33,3 +33,13 @@ Unit tests cover pure command, gesture, scene and evaluation logic. Actual brows
 ## Textured sample library
 
 Run `npm run models` once with internet to download three optional Khronos sample GLB files (Avocado, Barramundi Fish, Boom Box). Credit: Microsoft, 2017, CC0 1.0; [upstream model catalog](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/Models.md). The downloads stay on the MacBook and are served locally to the iPad. No binaries are committed. For realistic anatomical or engineering models, import appropriately licensed self-contained files; the included educational models are schematic. If a sample fails to download, inspect the console and use a built-in model meanwhile.
+
+## V6 workspaces
+
+Basic opens by default with cube, sphere and torus. The core gestures are unchanged. Architecture includes schematic house, apartment and bridge; floor groups, separation, clipping, top/front/side views, mesh measurements and lighting direction. Engineering includes engine, gear assembly and robot; exploded mesh views, isolation, clipping, measurements, precision axes and illustrative motion. Anatomy & Biology includes schematic heart, lungs, cell, DNA and optional textured samples; named layers, isolation, clipping, opacity, illustrative motion, descriptions and self-check quizzes. No clinical anatomy or engineering simulation claim is made.
+
+Each workspace retains its scene, undo history and interaction settings in memory until the browser page is reloaded. Basic hides specialist tools. Model, gesture, voice, projection and research panels are collapsible. Select Models for the library; More → Research analytics for evaluation. More → Advanced inspector is engineering only. The webcam remains mounted when its panel closes. The same active scene is streamed to the display.
+
+Use voice commands "switch to architecture workspace", "show second floor", "show the floor plan", "switch to biology", "highlight the left ventricle", "explain this", "switch to engineering workspace", "explode the model". Unavailable actions are rejected based on workspace. The optional language model remains nonessential and does not have clinical authority. Import self-contained licensed GLB/GLTF in specialist workspaces; layer/part tools require suitable mesh names. Cut views remove geometry visually; they are not actual dissections or cap generation. Lighting is illustrative, without validated sunlight/shadow simulation. Model labels and quiz content are limited to named teaching geometry. Realistic assets, articulated animation and physical calibration remain future verification work.
+
+Rollback baseline V5: e6ba23b05c4e8f443e4c33a4224758095a00efac.
