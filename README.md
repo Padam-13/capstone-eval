@@ -55,3 +55,7 @@ In each specialist workspace, open Models → Realistic model. Follow the source
 ## V7 studio interface
 
 Neutral monochrome shell, collapsible workspace navigation, scene hierarchy, contextual icon tools, searchable model library, persistent typed/Whisper command composer, and on-demand settings panels. Escape closes tools and presentation. The camera video stays mounted even when its panel is hidden. Fit is an optional automatic camera framing toggle; disable it when judging changes in object size. Projection still uses the dedicated black four-view route.
+
+### V7 built-in model upgrade
+
+Original procedural teaching geometry: furnished architectural cutaways, cable-stayed bridge, inline-four engine cutaway with illustrative crank-slider motion, bevelled gears, industrial robot, sculpted heart and curved vessels, lungs with branching airways, and layered cell. Meshes are named for existing isolation/floor/label controls. Neutral studio lighting and a generated environment improve metallic materials. These are illustrative models, not engineering CAD/BIM, anatomically validated data or physical simulations. The exact Sketchfab GLBs still require the user's one-time download. No third-party binaries are embedded.
