@@ -59,3 +59,5 @@ Neutral monochrome shell, collapsible workspace navigation, scene hierarchy, con
 ### V7 built-in model upgrade
 
 Original procedural teaching geometry: furnished architectural cutaways, cable-stayed bridge, inline-four engine cutaway with illustrative crank-slider motion, bevelled gears, industrial robot, sculpted heart and curved vessels, lungs with branching airways, and layered cell. Meshes are named for existing isolation/floor/label controls. Neutral studio lighting and a generated environment improve metallic materials. These are illustrative models, not engineering CAD/BIM, anatomically validated data or physical simulations. The exact Sketchfab GLBs still require the user's one-time download. No third-party binaries are embedded.
+
+In specialist model libraries, clicking a built-in model opens a focused scene (Undo restores the previous scene). Use the adjacent + to add instead. Basic retains add-only behavior. V6.1 rollback: e601c01ce9d3343b1df8ffcf0804b7321d162de5.
