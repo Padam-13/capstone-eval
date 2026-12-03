@@ -14,6 +14,6 @@ Test webcam, pinch move/rotate/scale, voice selection and transforms, iPad synch
 
 Use Python 3.11 or 3.12. Create `.venv` with `python3 -m venv .venv`, activate it, install `pip install -r voice/requirements.txt`, and run `python voice/server.py` in a separate terminal. First startup downloads base.en. Keep the Vite server running and open Studio using localhost, not the LAN IP. Click Enable Whisper. Pause between commands and wait for transcription. Browser fallback remains available. Audio is sent only to the local backend and not saved. CPU inference and energy-based segmentation need device testing.
 
-## Mode-free controls (V4)
+## Two-handed spatial controls
 
-Pinch thumb/index over an object to grab; move and twist your wrist together. Release to drop. For one-hand scaling, pinch thumb/middle with index extended, then spread or close; open wide or relax index to release. Alternatively hold the object with the first hand, pinch thumb/index with the other and spread to scale. Gesture thresholds are initial estimates; wrist rotation is screen-plane roll, not full 3D pose. No mode buttons required.
+Right thumb/index pinch grabs and moves the object. Showing the left hand locks translation until the right pinch is released. Left thumb/index aperture scales relative to the initial aperture (keep other fingers relaxed/open); a closed left fist dragged horizontally/vertically rotates about Y/X. Pose changes rebase transformations. Release right pinch to unlock, then grab again to move. If handedness labels are reversed, use Swap hand labels. Thresholds require webcam testing.
