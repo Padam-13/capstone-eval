@@ -1,3 +1,4 @@
+import {loadAnnotations} from './annotations.js';
 import {curatedModels} from './library.js';
 export const catalog={cube:['Cube','#00dfb5','A solid cube.'],sphere:['Sphere','#478dff','A spherical primitive.'],torus:['Torus','#b17aff','A ring-shaped primitive.'],earth:['Earth','#ffffff','Stylized globe with ocean, land and atmosphere.'],solar:['Solar system','#ffffff','Schematic planets and Sun; sizes and distances are not to scale.'],engine:['Four-cylinder cutaway','#ffffff','Detailed inline-four teaching assembly with pistons, crankshaft, block and illustrative motion.'],dna:['DNA','#ffffff','Schematic double helix and base pairs.'],robot:['Robot arm','#ffffff','Detailed industrial robot with joints, gripper and hydraulic links; static assembly.']};
 export const sampleAssets={"avocado":{"name":"Avocado","id":"10000000-0000-4000-8000-000000000001.glb","source":"Avocado"},"fish":{"name":"Barramundi fish","id":"10000000-0000-4000-8000-000000000002.glb","source":"BarramundiFish"},"boombox":{"name":"Boom box","id":"10000000-0000-4000-8000-000000000003.glb","source":"BoomBox"}};
@@ -6,7 +7,7 @@ Object.assign(catalog,{house:['Modern house','#ffffff','Two-storey cutaway with 
 Object.entries(curatedModels).forEach(([key,m])=>catalog[key]=[m.name,'#ffffff',m.description]);
 export const uid=()=>globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2);
 export const copy=o=>JSON.parse(JSON.stringify(o));
-export const make=(type,x=0,asset)=>({id:uid(),type,name:catalog[type]?.[0]||asset?.name||'Imported model',position:[x,0,0],rotation:[.35,.45,0],scale:1,color:catalog[type]?.[1]||'#ffffff',style:'solid',explode:0,isolate:null,asset:asset||sampleAssets[type],tint:false,group:null,animate:false});
+export const make=(type,x=0,asset)=>({id:uid(),type,name:catalog[type]?.[0]||asset?.name||'Imported model',position:[x,0,0],rotation:[.35,.45,0],scale:1,color:catalog[type]?.[1]||'#ffffff',style:'solid',explode:0,isolate:null,asset:asset||sampleAssets[type],tint:false,group:null,animate:false,labels:false,focusPart:null,focusManual:null,annotations:loadAnnotations(asset||sampleAssets[type])});
 export const initial=()=>[make('cube',-2.65),make('sphere'),make('torus',2.65)];
 export function history(limit=50){let past=[],future=[];return {record(s){const v=copy(s);if(JSON.stringify(past.at(-1))!==JSON.stringify(v))past.push(v);if(past.length>limit)past.shift();future=[];},undo(s){if(!past.length)return null;future.push(copy(s));return past.pop();},redo(s){if(!future.length)return null;past.push(copy(s));return future.pop();}}}
 export function arrange(objects,kind){const n=objects.length;objects.forEach((o,i)=>{const a=i*2*Math.PI/Math.max(n,1);o.position=kind==='circle'?[2.5*Math.cos(a),2.5*Math.sin(a),0]:[(i-(n-1)/2)*1.8,0,0];});}
