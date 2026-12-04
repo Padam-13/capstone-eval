@@ -1,10 +1,11 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {streamURL} from './streamProtocol.js';
 export default function StreamProjection(){
+ const useVideo=new URLSearchParams(location.search).get('transport')==='video';
  const canvas=useRef(null),video=useRef(null);const [notice,setNotice]=useState('Connecting to MacBook projection…'),[videoActive,setVideoActive]=useState(false);
  useEffect(()=>{
   let ws,timer,closed=false,pc=null,candidates=[],offerTimer=null,watchdog=null,frameCallback=null,videoReady=false,rtcAllowed=false,lastVideoFrame=0,hasFrame=false,status='Connecting to MacBook projection…',pending=null,generation=0,displayed=0,displayClock=performance.now(),statsTimer=null;
-  const forceJpeg=new URLSearchParams(location.search).get('transport')==='jpeg';
+  const forceJpeg=!useVideo;
   function send(data){if(ws?.readyState===1)ws.send(JSON.stringify(data));}
   function update(){setNotice(status||(!hasFrame&&!videoReady?'Waiting for first rendered frame…':''));}
   function viewport(){send({type:'viewport',width:innerWidth,height:innerHeight,rtc:rtcAllowed});}
@@ -20,7 +21,7 @@ export default function StreamProjection(){
     const connection=new RTCPeerConnection({iceServers:[]});pc=connection;
     connection.onicecandidate=e=>{if(e.candidate&&pc===connection)send({type:'signal',kind:'candidate',value:e.candidate.toJSON()});};
     connection.onconnectionstatechange=()=>{if(pc===connection&&connection.connectionState==='failed')fallback();};
-    connection.ontrack=e=>{if(pc!==connection||!video.current)return;const el=video.current;el.srcObject=e.streams[0]||new MediaStream([e.track]);monitor();el.play().catch(()=>{});};
+    connection.ontrack=e=>{if(pc!==connection||!video.current)return;const el=video.current;el.srcObject=e.streams[0]||new MediaStream([e.track]);monitor();el.play().catch(()=>{if(pc===connection)fallback();});};
     await connection.setRemoteDescription(m.value);if(pc!==connection)return;for(const c of candidates.splice(0))await connection.addIceCandidate(c);
     await connection.setLocalDescription(await connection.createAnswer());if(pc===connection)send({type:'signal',kind:'answer',value:connection.localDescription.toJSON()});
    }else if(m.kind==='candidate'){if(pc?.remoteDescription)await pc.addIceCandidate(m.value);else candidates.push(m.value);}}catch{fallback();}
@@ -38,5 +39,5 @@ export default function StreamProjection(){
   connect();window.addEventListener('resize',viewport);statsTimer=setInterval(()=>{const now=performance.now();if(!videoReady||typeof video.current?.requestVideoFrameCallback==='function')send({type:'viewer-fps',fps:Math.min(120,Math.round(displayed*1000/Math.max(1,now-displayClock))),transport:videoReady?'video':'jpeg'});displayed=0;displayClock=now;},2000);
   return()=>{closed=true;clearTimeout(timer);clearInterval(statsTimer);window.removeEventListener('resize',viewport);stopVideo();ws?.close();clearFrame();};
  },[]);
- return <div className="projection"><canvas className="streamCanvas" ref={canvas}/><video className="streamVideo" style={{opacity:videoActive?1:0}} ref={video} muted autoPlay playsInline disablePictureInPicture/>{notice&&<div className="projectionNotice" role="status"><span>{notice}</span><button onClick={()=>location.reload()}>Reload</button></div>}</div>;
+ return <div className="projection"><canvas className="streamCanvas" ref={canvas}/>{useVideo&&<video className="streamVideo" style={{opacity:videoActive?1:0,visibility:videoActive?'visible':'hidden',pointerEvents:'none'}} ref={video} muted autoPlay playsInline controls={false} disablePictureInPicture/>}{notice&&<div className="projectionNotice" role="status"><span>{notice}</span><button onClick={()=>location.reload()}>Reload</button></div>}</div>;
 }
